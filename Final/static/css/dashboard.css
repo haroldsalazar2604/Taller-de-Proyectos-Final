@@ -1,0 +1,188 @@
+.welcome-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.welcome-row > .button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.patient-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.stat-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 15px;
+  border: 1px solid #e7ecea;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23, 52, 47, .035);
+}
+
+.stat-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.stat-icon.blue { background: #e2f1ee; color: #0f766e; }
+.stat-icon.green { background: #dcfce7; color: #15803d; }
+.stat-icon.violet { background: #edf0ed; color: #596c67; }
+.stat-icon.red { background: #fbefed; color: #b94b4b; }
+.stat-icon.amber { background: #fef3c7; color: #b45309; }
+.stat-card p { margin: 0 0 5px; color: #73817e; font-size: 11px; line-height: 1.35; }
+.stat-card strong { color: #203331; font: 700 23px/1 Poppins, Inter, sans-serif; }
+.stat-value-link { color: inherit; }
+.stat-value-link:hover { color: #0f766e; text-decoration: none; }
+.next-appointment-label {
+  display: inline-block;
+  margin-left: 7px;
+  color: #0f766e;
+  font-size: 9px;
+  font-weight: 700;
+}
+.appointment-date-block { display: grid; gap: 3px; }
+.appointment-row-next { background: #f7fbfa; }
+.appointment-time { color: #243b37; font-weight: 700; }
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.chart-grid .content-card { min-width: 0; }
+.chart-card { min-height: 290px; }
+.chart-card canvas { display: block; width: 100%; max-height: 245px; }
+.chart-frame svg,
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: 260px;
+  overflow: visible;
+}
+.chart-card {
+  border-color: #e7ecea;
+  box-shadow: 0 4px 14px rgba(23, 52, 47, .035);
+}
+
+.mobile-cards { min-width: 0; }
+
+@media (max-width: 940px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .chart-grid { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 720px) {
+  .welcome-row { align-items: flex-start; flex-direction: column; }
+  .stats-grid, .patient-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart-grid { grid-template-columns: 1fr; gap: 0; }
+  .stat-card { padding: 13px 11px; }
+}
+
+@media (max-width: 390px) {
+  .stats-grid, .patient-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .mobile-cards,
+  .mobile-cards tbody,
+  .mobile-cards tr,
+  .mobile-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  .mobile-cards {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .mobile-cards thead { display: none; }
+  .mobile-cards tbody { display: grid; gap: 10px; }
+
+  .mobile-cards tbody tr {
+    padding: 7px 13px;
+    border: 1px solid #e6ece9;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 3px 10px rgba(23, 52, 47, .035);
+  }
+
+  .mobile-cards tbody tr.appointment-row-next {
+    border-color: #a9d2c9;
+    background: #f6fbf9;
+  }
+
+  .mobile-cards th,
+  .mobile-cards td {
+    padding: 9px 2px;
+    border-bottom: 1px solid #edf1ef;
+    white-space: normal;
+  }
+
+  .mobile-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: right;
+  }
+
+  .mobile-cards td::before {
+    flex: 0 0 94px;
+    color: #7b8985;
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .mobile-cards td[data-label="Acciones"] {
+    display: block;
+    border-bottom: 0;
+  }
+
+  .mobile-cards td[data-label="Acciones"]::before {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .mobile-cards td[data-label="Acciones"] .inline-actions {
+    justify-content: flex-end;
+  }
+
+  .mobile-cards td[data-label="Acciones"] .inline-actions form {
+    margin: 0;
+  }
+
+  .mobile-cards td[data-label="Acciones"] form {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .mobile-cards .appointment-time { font-size: 13px; }
+  .appointment-date-block { justify-items: end; }
+  .next-appointment-label { display: block; margin: 0; }
+  .chart-card { min-height: 260px; }
+  .chart-frame svg, .chart-svg { height: 230px; }
+}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Registro de paciente · CitaSalud{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth-card auth-card-wide" aria-labelledby="register-title">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark material-symbols-rounded" aria-hidden="true">add</span> CitaSalud</a>
+  <p class="eyebrow">CREA TU CUENTA</p>
+  <h1 id="register-title">Registro de paciente</h1>
+  <p class="muted">Completa tus datos para gestionar tus citas.</p>
+  <form method="post" class="form-stack form-grid">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div><label for="dni">DNI</label><input id="dni" name="dni" maxlength="15" autocomplete="off" required></div>
+    <div><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" required>
+    </div>
+    <div><label for="nombres">Nombres</label><input id="nombres" name="nombres" maxlength="100"
+        autocomplete="given-name" required></div>
+    <div><label for="apellidos">Apellidos</label><input id="apellidos" name="apellidos" maxlength="100"
+        autocomplete="family-name" required></div>
+    <div class="grid-span"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email"
+        maxlength="100" autocomplete="email" required></div>
+    <p class="field-hint grid-span">Tu usuario y contraseña inicial serán tu DNI.</p>
+    <button class="button button-primary button-wide grid-span" type="submit">Crear cuenta</button>
+  </form>
+  <p class="auth-footer">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Panel administrativo · CitaSalud{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<header class="welcome-row">
+  <div>
+    <p class="eyebrow">GESTIÓN DEL ESTABLECIMIENTO</p>
+    <h1>Panel administrativo</h1>
+    <p class="muted">Próximas citas y actividad de los últimos siete días.</p>
+  </div>
+  <a class="button button-outline" href="{{ url_for('reportes') }}">Ver reportes</a>
+</header>
+
+<section class="stats-grid" aria-label="Indicadores de citas próximas y actividad semanal">
+  <article class="stat-card"><span class="stat-icon blue material-symbols-rounded" aria-hidden="true">calendar_month</span><div><p>Programadas próximas</p><strong>{{ stats.programadas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon red material-symbols-rounded" aria-hidden="true">event_busy</span><div><p>Canceladas · 7 días</p><strong>{{ stats.canceladas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon green material-symbols-rounded" aria-hidden="true">task_alt</span><div><p>Confirmadas próximas</p><strong>{{ stats.confirmadas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon amber material-symbols-rounded" aria-hidden="true">person_off</span><div><p>Ausentes · 7 días</p><strong>{{ stats.ausentismo }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon violet material-symbols-rounded" aria-hidden="true">hourglass_top</span><div><p>En lista de espera</p><strong>{{ stats.en_espera }}</strong></div></article>
+</section>
+
+<section class="chart-grid" aria-label="Gráficos de citas">
+  <article class="content-card chart-card">
+    <div class="section-heading"><div><h2>Citas por especialidad</h2><p class="muted">Últimos siete días</p></div></div>
+    {% if stats.especialidades %}
+    <div id="appointments-chart" class="chart-frame" role="img" aria-label="Gráfico de citas por especialidad"></div>
+    <script id="chart-data" type="application/json">{{ {'labels': stats.especialidades, 'values': stats.por_especialidad}|tojson }}</script>
+    {% else %}
+    <div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">bar_chart</span><h3>Sin datos para mostrar</h3><p>Las citas aparecerán aquí.</p></div>
+    {% endif %}
+  </article>
+  <article class="content-card chart-card">
+    <div class="section-heading"><div><h2>Tendencia diaria</h2><p class="muted">Total de citas por día</p></div></div>
+    {% if stats.dias %}
+    <div id="appointments-trend" class="chart-frame" role="img" aria-label="Gráfico de tendencia diaria de citas"></div>
+    <script id="trend-data" type="application/json">{{ {'labels': stats.dias, 'values': stats.por_dia}|tojson }}</script>
+    {% else %}
+    <div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">show_chart</span><h3>Sin actividad reciente</h3><p>Los datos diarios aparecerán aquí.</p></div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="content-card">
+  <div class="section-heading">
+    <div><h2>Citas del establecimiento</h2><p class="muted">Busca, filtra y registra el resultado de la atención.</p></div>
+  </div>
+  <form method="get" action="{{ url_for('admin') }}" class="filter-form">
+    <div class="filter-search">
+      <label for="buscar-cita">Paciente o especialidad</label>
+      <input id="buscar-cita" type="search" name="buscar" value="{{ filters.buscar }}" placeholder="Nombre, DNI o especialidad">
+    </div>
+    <div>
+      <label for="filtro-especialidad">Especialidad</label>
+      <select id="filtro-especialidad" name="especialidad">
+        <option value="">Todas</option>
+        {% for specialty in specialties %}
+        <option value="{{ specialty.IdEspecialidad }}" {% if filters.especialidad == specialty.IdEspecialidad %}selected{% endif %}>{{ specialty.Nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-estado">Estado</label>
+      <select id="filtro-estado" name="estado">
+        <option value="">Todos</option>
+        {% for state in ['Programada', 'Confirmada', 'Cancelada', 'Completada', 'Ausente'] %}
+        <option value="{{ state }}" {% if filters.estado == state %}selected{% endif %}>{{ state }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button button-outline" type="submit">Filtrar</button>
+    <a class="button button-quiet" href="{{ url_for('admin') }}">Limpiar</a>
+  </form>
+
+  {% if appointments %}
+  <div class="table-wrap">
+    <table class="mobile-cards admin-appointments">
+      <thead><tr><th>Paciente</th><th>Especialidad</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for item in appointments %}
+        <tr>
+          <td class="strong" data-label="Paciente">{{ item.Paciente }}</td>
+          <td data-label="Especialidad">{{ item.Especialidad }}</td>
+          <td data-label="Fecha">{{ item.Fecha.strftime('%d/%m/%Y') }}</td>
+          <td data-label="Hora">{{ item.Hora.strftime('%H:%M') }}</td>
+          <td data-label="Estado"><span class="badge badge-{{ 'green' if item.Estado in ['Confirmada', 'Completada'] else ('red' if item.Estado == 'Ausente' else ('gray' if item.Estado == 'Cancelada' else 'blue')) }}">{{ item.Estado }}</span></td>
+          <td data-label="Acciones">
+            {% if item.Estado in ['Programada', 'Confirmada'] and item.YaOcurrio %}
+            <form method="post" action="{{ url_for('update_appointment_status', appointment_id=item.IdCita) }}" class="inline-actions">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="button button-small button-soft" name="estado" value="Completada">Atendida</button>
+              <button class="button button-small button-danger-soft" name="estado" value="Ausente">Ausente</button>
+            </form>
+            {% elif item.Estado in ['Programada', 'Confirmada'] %}
+            <form method="post" action="{{ url_for('cancel_admin_appointment', appointment_id=item.IdCita) }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="button button-small button-danger-soft" data-confirm="¿Cancelar esta cita? El turno se ofrecerá a la lista de espera.">Cancelar</button>
+            </form>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span><h3>No hay citas con esos filtros</h3><p>Prueba otra búsqueda o limpia los filtros.</p></div>
+  {% endif %}
+</section>
+
+<section class="content-card">
+  <div class="section-heading">
+    <div><h2>Gestión de usuarios</h2><p class="muted">Asigna roles y controla el acceso al portal.</p></div>
+  </div>
+  {% if users %}
+  <div class="table-wrap">
+    <table class="mobile-cards admin-users">
+      <thead><tr><th>Usuario</th><th>Paciente</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="strong" data-label="Usuario">{{ user.Usuario }}</td>
+          <td data-label="Paciente">{{ ((user.Nombres or '') ~ ' ' ~ (user.Apellidos or ''))|trim or '—' }}</td>
+          <td data-label="Rol">
+            {% if user.IdUsuario != session.get('user_id') %}
+            <form method="post" action="{{ url_for('update_user_role', user_id=user.IdUsuario) }}" class="inline-actions">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <select name="rol" aria-label="Rol de {{ user.Usuario }}">
+                <option value="Paciente" {% if user.Rol == 'Paciente' %}selected{% endif %}>Paciente</option>
+                <option value="Administrador" {% if user.Rol == 'Administrador' %}selected{% endif %}>Administrador</option>
+              </select>
+              <button class="button button-small button-outline">Guardar</button>
+            </form>
+            {% else %}
+            <span class="badge badge-blue">{{ user.Rol }}</span>
+            {% endif %}
+          </td>
+          <td data-label="Estado"><span class="badge badge-{{ 'green' if user.Estado else 'gray' }}">{{ 'Activo' if user.Estado else 'Bloqueado' }}</span></td>
+          <td data-label="Acciones">
+            {% if user.Rol != 'Administrador' %}
+            <form method="post" action="{{ url_for('toggle_user', user_id=user.IdUsuario) }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="button button-small {{ 'button-soft' if not user.Estado else 'button-danger-soft' }}">{{ 'Desbloquear' if not user.Estado else 'Bloquear' }}</button>
+            </form>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No hay usuarios registrados.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

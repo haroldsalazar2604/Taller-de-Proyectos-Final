@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Indicadores · CitaSalud{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">ANÁLISIS DE ACTIVIDAD</p>
+  <h1>Indicadores</h1>
+  <p class="muted">Citas próximas, actividad de los últimos siete días y pacientes en espera.</p>
+</header>
+
+<section class="stats-grid" aria-label="Indicadores">
+  <article class="stat-card"><span class="stat-icon blue material-symbols-rounded" aria-hidden="true">calendar_month</span><div><p>Programadas próximas</p><strong>{{ stats.programadas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon red material-symbols-rounded" aria-hidden="true">event_busy</span><div><p>Canceladas · 7 días</p><strong>{{ stats.canceladas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon green material-symbols-rounded" aria-hidden="true">task_alt</span><div><p>Confirmadas próximas</p><strong>{{ stats.confirmadas }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon amber material-symbols-rounded" aria-hidden="true">person_off</span><div><p>Ausentes · 7 días</p><strong>{{ stats.ausentismo }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon violet material-symbols-rounded" aria-hidden="true">hourglass_top</span><div><p>En lista de espera</p><strong>{{ stats.en_espera }}</strong></div></article>
+</section>
+
+<section class="chart-grid" aria-label="Gráficos de actividad">
+  <article class="content-card chart-card">
+    <div class="section-heading"><div><h2>Actividad por especialidad</h2><p class="muted">Últimos siete días</p></div></div>
+    {% if stats.especialidades %}
+    <div id="appointments-chart" class="chart-frame" role="img" aria-label="Gráfico de barras de citas por especialidad"></div>
+    <script id="chart-data" type="application/json">{{ {'labels': stats.especialidades, 'values': stats.por_especialidad}|tojson }}</script>
+    {% else %}
+    <p class="muted">No hay datos disponibles.</p>
+    {% endif %}
+  </article>
+  <article class="content-card chart-card">
+    <div class="section-heading"><div><h2>Tendencia diaria</h2><p class="muted">Total de citas por día</p></div></div>
+    {% if stats.dias %}
+    <div id="appointments-trend" class="chart-frame" role="img" aria-label="Gráfico de línea de citas por día"></div>
+    <script id="trend-data" type="application/json">{{ {'labels': stats.dias, 'values': stats.por_dia}|tojson }}</script>
+    {% else %}
+    <p class="muted">No hay actividad registrada esta semana.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

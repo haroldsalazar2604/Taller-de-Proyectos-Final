@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · CitaSalud{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth-card" aria-labelledby="login-title">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark material-symbols-rounded" aria-hidden="true">add</span> CitaSalud</a>
+  <p class="eyebrow">PORTAL DE ATENCIÓN</p>
+  <h1 id="login-title">Bienvenido de nuevo</h1>
+  <p class="muted">Ingresa para gestionar tus citas de salud.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label for="usuario">Usuario o DNI</label>
+    <input id="usuario" name="usuario" autocomplete="username" required autofocus>
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" name="clave" autocomplete="current-password" required>
+    <button class="button button-primary button-wide" type="submit">Ingresar <span class="material-symbols-rounded icon-inline" aria-hidden="true">arrow_forward</span></button>
+  </form>
+  <p class="auth-footer">¿Aún no tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate</a></p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}" defer></script>{% endblock %}

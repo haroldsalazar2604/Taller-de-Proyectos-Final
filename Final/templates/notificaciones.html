@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Notificaciones · CitaSalud{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">PORTAL DEL PACIENTE</p>
+    <h1>Avisos y recordatorios</h1>
+    <p class="muted">Historial completo de notificaciones registradas en tu cuenta.</p>
+  </div>
+</div>
+<section class="content-card">
+  <p class="field-hint">Estos avisos se registran dentro de CitaSalud; esta pantalla no representa envíos por correo ni SMS.</p>
+  {% if notifications %}
+  <ul class="notification-list notification-history">
+    {% for item in notifications %}
+    <li>
+      <span class="notification-dot" aria-hidden="true"></span>
+      <div class="notification-body">
+        <div class="notification-heading">
+          <span class="notification-kind">{{ item.Tipo }}</span>
+          <strong>{{ item.Mensaje }}</strong>
+        </div>
+        <small>Registrada: {{ item.FechaEnvio.strftime('%d/%m/%Y %H:%M') }} · Canal: {{ item.Canal }} · Estado: {{ item.Estado }}</small>
+        {% if item.IdCita %}
+        <small>
+          Cita relacionada{% if item.Especialidad %}: {{ item.Especialidad }}{% endif %}
+          {% if item.FechaCita %} · {{ item.FechaCita.strftime('%d/%m/%Y') }}{% endif %}
+          {% if item.HoraCita %} · {{ item.HoraCita.strftime('%H:%M') }}{% endif %}
+        </small>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    <span class="material-symbols-rounded" aria-hidden="true">notifications_off</span>
+    <h3>Aún no tienes avisos</h3>
+    <p>Las confirmaciones y recordatorios aparecerán aquí.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

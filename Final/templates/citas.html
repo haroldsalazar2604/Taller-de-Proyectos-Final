@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Mis citas · CitaSalud{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">ATENCIÓN MÉDICA</p>
+    <h1>Gestión de citas</h1>
+    <p class="muted">Agenda, consulta, confirma o reprograma tus atenciones.</p>
+  </div>
+</div>
+<section class="content-card booking-card">
+  <div class="section-heading">
+    <div>
+      <h2>Agendar nueva cita</h2>
+      <p class="muted">Los horarios se asignan según disponibilidad.</p>
+    </div>
+  </div>
+  {% if specialties %}
+  <form method="post" class="booking-form slot-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div><label for="especialidad">Especialidad</label><select id="especialidad" class="slot-specialty"
+        name="especialidad" required>
+        <option value="">Selecciona una especialidad</option>{% for item in specialties %}<option
+          value="{{ item.IdEspecialidad }}">{{ item.Nombre }}</option>{% endfor %}
+      </select></div>
+    <div><label for="fecha">Fecha</label><input id="fecha" class="slot-date" type="date" name="fecha"
+        min="{{ tomorrow }}" required></div>
+    <div><label for="hora">Horario disponible</label><select id="hora" class="slot-time" name="hora" required disabled>
+        <option value="">Selecciona especialidad y fecha</option>
+      </select></div>
+    <button class="button button-primary" type="submit">Agendar cita</button>
+  </form>
+  {% else %}<p class="empty-inline">Aún no hay especialidades configuradas. Comunícate con el establecimiento de salud.
+  </p>{% endif %}
+</section>
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>Historial de citas</h2>
+      <p class="muted">Consulta el estado de cada reserva.</p>
+    </div>
+  </div>
+  <form method="get" class="filter-form">
+    <div class="filter-search">
+      <label for="buscar">Buscar especialidad</label>
+      <input id="buscar" type="search" name="buscar" value="{{ filters.buscar }}" placeholder="Buscar especialidad">
+    </div>
+    <div>
+      <label for="filtro-especialidad">Especialidad</label>
+      <select id="filtro-especialidad" name="especialidad">
+        <option value="">Todas</option>
+        {% for item in specialties %}
+        <option value="{{ item.IdEspecialidad }}" {% if filters.especialidad == item.IdEspecialidad %}selected{% endif %}>{{ item.Nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-estado">Estado</label>
+      <select id="filtro-estado" name="estado">
+        <option value="">Todos</option>
+        {% for state in ['Programada', 'Confirmada', 'Cancelada', 'Completada', 'Ausente'] %}
+        <option value="{{ state }}" {% if filters.estado == state %}selected{% endif %}>{{ state }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button button-outline" type="submit">Filtrar</button>
+    <a class="button button-quiet" href="{{ url_for('citas_page') }}">Limpiar</a>
+  </form>
+  {% if appointments %}<div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Especialidad</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in appointments %}<tr>
+          <td class="strong">{{ item.Especialidad }}</td>
+          <td>{{ item.Fecha.strftime('%d/%m/%Y') }}</td>
+          <td>{{ item.Hora.strftime('%H:%M') }}</td>
+          <td><span
+              class="badge badge-{{ 'green' if item.Estado == 'Confirmada' else ('gray' if item.Estado == 'Cancelada' else 'blue') }}">{{
+              item.Estado }}</span></td>
+          <td>
+            {% if item.Estado in ['Programada', 'Confirmada'] and not item.YaOcurrio %}<div class="action-stack">
+              <form method="post" action="{{ url_for('appointment_action', appointment_id=item.IdCita) }}"
+                class="inline-actions">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                {% if item.Estado == 'Programada' %}<button class="button button-small button-soft" name="accion"
+                  value="confirmar">Confirmar</button>{% endif %}
+                <button class="button button-small button-danger-soft" name="accion" value="rechazar"
+                  data-confirm="¿Deseas cancelar esta cita?">Cancelar</button>
+              </form>
+              <form method="post" action="{{ url_for('appointment_action', appointment_id=item.IdCita) }}"
+                class="reschedule-form slot-form" data-appointment="{{ item.IdCita }}"
+                data-specialty="{{ item.IdEspecialidad }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="accion" value="reprogramar"><label class="sr-only"
+                  for="fecha-{{ item.IdCita }}">Nueva fecha</label><input id="fecha-{{ item.IdCita }}" class="slot-date"
+                  type="date" name="fecha" min="{{ tomorrow }}" required>
+                <label class="sr-only" for="hora-{{ item.IdCita }}">Nuevo horario disponible</label><select
+                  id="hora-{{ item.IdCita }}" class="slot-time" name="hora" required disabled>
+                  <option value="">Selecciona fecha</option>
+                </select><button class="button button-small button-outline">Reprogramar</button>
+              </form>
+            </div>{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">medical_services</span>
+    <h3>Aún no tienes citas</h3>
+    <p>Selecciona una especialidad y horario para comenzar.</p>
+  </div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/appointments.js') }}" defer></script>{% endblock %}

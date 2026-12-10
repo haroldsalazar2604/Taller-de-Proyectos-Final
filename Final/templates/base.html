@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>{% block title %}CitaSalud{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+
+<body>
+  {% set logged_in = session.get('user_id') %}
+  {% if logged_in %}
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Navegación de CitaSalud">
+      <a class="brand sidebar-brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark material-symbols-rounded" aria-hidden="true">add</span>
+        <span class="brand-copy">CitaSalud<small>Gestión de salud</small></span>
+      </a>
+      <p class="sidebar-label">MENÚ PRINCIPAL</p>
+      <nav class="sidebar-nav" aria-label="Navegación principal">
+        {% if session.get('role') == 'Administrador' %}
+        <a class="side-link {{ 'is-active' if request.endpoint == 'admin' else '' }}"
+          href="{{ url_for('admin') }}" {% if request.endpoint == 'admin' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">dashboard</span>Panel
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'waitlist_page' else '' }}"
+          href="{{ url_for('waitlist_page') }}" {% if request.endpoint == 'waitlist_page' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">hourglass_top</span>Lista de espera
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'reportes' else '' }}"
+          href="{{ url_for('reportes') }}" {% if request.endpoint == 'reportes' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">bar_chart</span>Reportes
+        </a>
+        {% else %}
+        <a class="side-link {{ 'is-active' if request.endpoint == 'dashboard' else '' }}"
+          href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">home</span>Inicio
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'citas_page' else '' }}"
+          href="{{ url_for('citas_page') }}" {% if request.endpoint == 'citas_page' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">event_note</span>Mis citas
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'waitlist_page' else '' }}"
+          href="{{ url_for('waitlist_page') }}" {% if request.endpoint == 'waitlist_page' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">hourglass_top</span>Lista de espera
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'patient_notifications' else '' }}"
+          href="{{ url_for('patient_notifications') }}" {% if request.endpoint == 'patient_notifications' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">notifications</span>Notificaciones
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'patient_profile' else '' }}"
+          href="{{ url_for('patient_profile') }}" {% if request.endpoint == 'patient_profile' %}aria-current="page"{% endif %}>
+          <span class="side-icon material-symbols-rounded" aria-hidden="true">person</span>Mi perfil
+        </a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-profile">
+          <span class="user-avatar" aria-hidden="true">{{ session.get('username', 'C')[:1]|upper }}</span>
+          <span class="profile-copy">
+            <strong>{{ session.get('username') }}</strong>
+            <small>{{ session.get('role') }}</small>
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button class="sidebar-logout" type="submit"><span class="material-symbols-rounded" aria-hidden="true">logout</span>Cerrar sesión</button>
+        </form>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Cerrar menú"></button>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="app-sidebar"
+          aria-expanded="false"><span class="material-symbols-rounded" aria-hidden="true">menu</span></button>
+        <div class="app-topbar-copy">
+          <span>PORTAL DE ATENCIÓN</span>
+          <strong>{{ 'Panel administrativo' if session.get('role') == 'Administrador' else 'Área del paciente' }}</strong>
+        </div>
+        <div class="app-topbar-meta">
+          <span class="topbar-date">Hoy · {{ today.strftime('%d/%m/%Y') }}</span>
+          <span class="role-chip">{{ session.get('role') }}</span>
+        </div>
+      </header>
+  {% endif %}
+  <main class="{% block main_class %}page-shell{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack" role="status" aria-live="polite">
+      {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}
+    </div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if logged_in %}
+    </div>
+  </div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

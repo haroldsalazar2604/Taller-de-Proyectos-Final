@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Lista de espera · CitaSalud{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">DISPONIBILIDAD</p>
+  <h1>Lista de espera</h1>
+  <p class="muted">Los turnos disponibles se asignan por prioridad y antigüedad de solicitud.</p>
+</header>
+
+{% if not is_admin %}
+<section class="content-card">
+  <div class="section-heading">
+    <div><h2>Solicitar un espacio</h2><p class="muted">Puedes inscribirte en una lista por especialidad.</p></div>
+  </div>
+  {% if specialties %}
+  <form method="post" class="booking-form waitlist-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div>
+      <label for="especialidad">Especialidad</label>
+      <select id="especialidad" name="especialidad" required>
+        <option value="">Selecciona una especialidad</option>
+        {% for item in specialties %}<option value="{{ item.IdEspecialidad }}">{{ item.Nombre }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="button button-primary" type="submit">Unirme a la lista</button>
+  </form>
+  {% else %}
+  <p class="muted">No hay especialidades configuradas.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <h2>{{ 'Pacientes en espera' if is_admin else 'Mis solicitudes' }}</h2>
+      <p class="muted">{{ entries|length }} solicitud(es)</p>
+    </div>
+  </div>
+  {% if entries %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% if is_admin %}<th>Paciente</th>{% endif %}
+          <th>Especialidad</th><th>Prioridad</th><th>Fecha de solicitud</th>
+          {% if is_admin %}<th>Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in entries %}
+        <tr>
+          {% if is_admin %}<td class="strong">{{ item.Nombres }} {{ item.Apellidos }}</td>{% endif %}
+          <td>{{ item.Especialidad }}</td>
+          <td><span class="badge badge-blue">
+            {{ 'Alta' if item.Prioridad == 1 else 'Media' if item.Prioridad == 2 else 'Baja' }}
+          </span></td>
+          <td>{{ item.FechaSolicitud.strftime('%d/%m/%Y %H:%M') }}</td>
+          {% if is_admin %}
+          <td>
+            <div class="inline-actions">
+              <form method="post" action="{{ url_for('update_waitlist_priority', entry_id=item.IdLista) }}" class="priority-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <label class="sr-only" for="priority-{{ item.IdLista }}">Prioridad</label>
+                <input id="priority-{{ item.IdLista }}" type="number" name="prioridad" min="1" max="3" value="{{ item.Prioridad }}" required>
+                <button class="button button-small button-outline">Guardar</button>
+              </form>
+              <form method="post" action="{{ url_for('remove_waitlist_entry', entry_id=item.IdLista) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button class="button button-small button-danger-soft" data-confirm="¿Retirar esta solicitud de la lista?">Retirar</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span><h3>No hay solicitudes en espera</h3><p>Las solicitudes aparecerán aquí.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
